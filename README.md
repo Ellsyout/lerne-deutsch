@@ -3,7 +3,7 @@
 Webová aplikace na učení němčiny pro Čechy, kteří začínají úplně od začátku – až po úroveň B2. Rozhraní je česky, německé texty jsou spisovné (Hochdeutsch) a u hovorové řeči ukazují i rakouské a švýcarské varianty.
 
 ## Co v ní je
-- **160 lekcí a přes 3300 slovíček a frází** od A1 po **B2** v rozsahu témat zkoušek Goethe-Zertifikat (domácnost, úřady, banka, lékař, práce, bydlení, média, společnost, ekonomika, právo, idiomy, přísloví, formální styl). U podstatných jmen je vždy **člen der/die/das a množné číslo**, u slov z prvních 12 týdnů přibližná výslovnost psaná česky a **hovorový tvar**
+- **196 lekcí a přes 4100 slovíček a frází** od A1 po **B2** v rozsahu témat zkoušek Goethe-Zertifikat (domácnost, úřady, banka, lékař, práce, bydlení, média, společnost, ekonomika, právo, idiomy, přísloví, formální styl). U podstatných jmen je vždy **člen der/die/das a množné číslo**, u slov z prvních 12 týdnů přibližná výslovnost psaná česky a **hovorový tvar**
 - **Plán na 48 týdnů** od nuly k B2 (12 týdnů na úroveň A1, A2, B1, B2) s lekcemi, gramatikou a dialogy pro každý týden a **kontrolní test** na konci každého týdne (opakovatelný, ukládá nejlepší výsledek, splněno od 80 %)
 - **16 dialogů** od A1 po B2 (seznámení, kavárna ve Vídni, lékař, pohovor, reklamace, debata o autech ve městě, spolubydlení) s poslechem a otázkami
 - **Čtení**: 7 pověstí z německy mluvících zemí (Brémští muzikanti, Loreley, Krysař z Hameln, Krakonoš, Vilém Tell, Vídeňský bazilišek, Heinzelmännchen), 6 textů ze života a 6 pokročilých textů B1–B2 (pendleři, třídění odpadu, vídeňská kavárna, práce z domova, nářečí, pád Berlínské zdi)
@@ -58,6 +58,7 @@ Bez nastavení aplikace funguje normálně a postup ukládá jen v prohlížeči
 | `js/data11.js` | závěrečné testy A1–B2 |
 | `js/data12.js`, `data13.js` | slovíčka a fráze A2 (týdny 13–24) |
 | `js/data14.js`, `data15.js` | slovíčka a fráze B1 a B2 (týdny 25–48) |
+| `js/data16.js`–`data18.js` | další lekce A2, B1 a B2 (jedna navíc pro každý týden 13–48) |
 
 Slovíčko A1–A2 se zapisuje jako řádek `německy | česky | výslovnost | množné číslo | hovorově | poznámka`, např.
 ```

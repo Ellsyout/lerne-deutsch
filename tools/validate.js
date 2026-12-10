@@ -2,7 +2,7 @@
 // Načte datové soubory jako prohlížeč a hledá duplicity, chybné formáty a duplicitní možnosti.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const dir = path.join(__dirname, '..', 'js');
-const files = ['data.js', 'data2.js', 'data3.js', 'data4.js', 'data5.js', 'data6.js', 'data7.js', 'data8.js', 'data9.js', 'data10.js', 'data11.js', 'data12.js', 'data13.js', 'data14.js', 'data15.js'];
+const files = ['data.js', 'data2.js', 'data3.js', 'data4.js', 'data5.js', 'data6.js', 'data7.js', 'data8.js', 'data9.js', 'data10.js', 'data11.js', 'data12.js', 'data13.js', 'data14.js', 'data15.js', 'data16.js', 'data17.js', 'data18.js'];
 const ctx = {}; vm.createContext(ctx);
 const src = files.map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n;\n') +
   '\n;Object.assign(globalThis, {TOPICS, SENTENCES, SLANG, INTERJ, DIALECTS, PRON, CULTURE, RESOURCES, VERB_FORMS, DIALOGS, TEXTS, ART, SOUND_PAIRS, ROLEPLAYS, PREP_Q, ADJ, ADJ_NOUNS, PRON_Q, EXAM_READ, EXAM_LISTEN, EXAM_WRITE, LEVEL_EXAMS, GRAMMAR_GUIDE});';
