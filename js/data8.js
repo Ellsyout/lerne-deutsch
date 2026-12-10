@@ -235,7 +235,7 @@ const DIALOGS = [
   },
   /* ---------- Pokročilí (B1–B2) ---------- */
   {
-    id: 'bewerbung', icon: '💼', level: 'B1', title: 'Pracovní pohovor', no: 'Das Vorstellungsgespräch',
+    id: 'bewerbung', icon: '💼', level: 'B1', week: 25, title: 'Pracovní pohovor', no: 'Das Vorstellungsgespräch',
     setting: 'Petra má pohovor na místo projektové manažerky v Hamburku.',
     lines: [
       ['Frau Krüger', 'Schön, dass Sie da sind, Frau Dvořák. Erzählen Sie doch kurz etwas über sich.', 'Jsem ráda, že jste přišla, paní Dvořáková. Řekněte nám krátce něco o sobě.'],
@@ -259,7 +259,7 @@ const DIALOGS = [
     ]
   },
   {
-    id: 'reklamation', icon: '📦', level: 'B1', title: 'Reklamace', no: 'Die Reklamation',
+    id: 'reklamation', icon: '📦', level: 'B1', week: 35, title: 'Reklamace', no: 'Die Reklamation',
     setting: 'Petra reklamuje v obchodě rozbitý vysavač.',
     lines: [
       ['Petra', 'Guten Tag. Ich habe vor zwei Wochen diesen Staubsauger hier gekauft, und er funktioniert nicht mehr.', 'Dobrý den. Před dvěma týdny jsem tu koupila tenhle vysavač a už nefunguje.'],
@@ -279,7 +279,7 @@ const DIALOGS = [
     ]
   },
   {
-    id: 'diskussion', icon: '🗣️', level: 'B2', title: 'Debata: auta ve městě', no: 'Diskussion: Autos in der Innenstadt',
+    id: 'diskussion', icon: '🗣️', level: 'B2', week: 46, title: 'Debata: auta ve městě', no: 'Diskussion: Autos in der Innenstadt',
     setting: 'Na zasedání městské rady debatují občané o zákazu aut v centru.',
     lines: [
       ['Moderator', 'Die Stadt plant, die Innenstadt ab nächstem Jahr für Autos zu sperren. Frau Dvořák, wie sehen Sie das?', 'Město plánuje od příštího roku uzavřít centrum pro auta. Paní Dvořáková, jak to vidíte?'],
@@ -299,7 +299,7 @@ const DIALOGS = [
     ]
   },
   {
-    id: 'wg', icon: '🛋️', level: 'B2', title: 'Konflikt ve spolubydlení', no: 'Ärger in der WG',
+    id: 'wg', icon: '🛋️', level: 'B2', week: 41, title: 'Konflikt ve spolubydlení', no: 'Ärger in der WG',
     setting: 'Petra řeší se spolubydlícím Maxem, kdo uklízí.',
     lines: [
       ['Petra', 'Max, hast du kurz Zeit? Ich müsste mal was ansprechen.', 'Maxi, máš chvilku? Potřebovala bych něco probrat.'],

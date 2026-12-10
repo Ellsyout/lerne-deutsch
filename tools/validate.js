@@ -2,7 +2,7 @@
 // Načte datové soubory jako prohlížeč a hledá duplicity, chybné formáty a duplicitní možnosti.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const dir = path.join(__dirname, '..', 'js');
-const files = ['data.js', 'data2.js', 'data3.js', 'data4.js', 'data5.js', 'data6.js', 'data7.js', 'data8.js', 'data9.js', 'data10.js', 'data11.js'];
+const files = ['data.js', 'data2.js', 'data3.js', 'data4.js', 'data5.js', 'data6.js', 'data7.js', 'data8.js', 'data9.js', 'data10.js', 'data11.js', 'data12.js', 'data13.js', 'data14.js', 'data15.js'];
 const ctx = {}; vm.createContext(ctx);
 const src = files.map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n;\n') +
   '\n;Object.assign(globalThis, {TOPICS, SENTENCES, SLANG, INTERJ, DIALECTS, PRON, CULTURE, RESOURCES, VERB_FORMS, DIALOGS, TEXTS, ART, SOUND_PAIRS, ROLEPLAYS, PREP_Q, ADJ, ADJ_NOUNS, PRON_Q, EXAM_READ, EXAM_LISTEN, EXAM_WRITE, LEVEL_EXAMS, GRAMMAR_GUIDE});';
@@ -71,8 +71,8 @@ const appSrc = fs.readFileSync(path.join(dir, 'app.js'), 'utf8') + files.map(f =
 for (const m of appSrc.matchAll(/#grammar\/([a-z0-9-]+)/g)) if (!gids.has(m[1])) err('odkaz na neexistující kapitolu ' + m[1]);
 for (const m of appSrc.matchAll(/#topic\/([a-z0-9_]+)/g)) if (!ids.has(m[1])) err('odkaz na neexistující téma ' + m[1]);
 // shrnutí
-const lv = l => D.TOPICS.filter(t => (t.level || 'A') === l).reduce((s, t) => s + t.words.length, 0);
-console.log(`\nSlovíčka a fráze: ${words} (A1–A2 ${lv('A')}, B1 ${lv('B1')}, B2 ${lv('B2')}) v ${D.TOPICS.length} tématech`);
+const lv = l => D.TOPICS.filter(t => (t.level || 'A1') === l).reduce((s, t) => s + t.words.length, 0);
+console.log(`\nSlovíčka a fráze: ${words} (A1 ${lv('A1')}, A2 ${lv('A2')}, B1 ${lv('B1')}, B2 ${lv('B2')}) v ${D.TOPICS.length} tématech`);
 console.log(`Věty: ${D.SENTENCES.length}, hovorově: ${D.SLANG.length}, slovesa: ${D.VERB_FORMS.length}, dialogy: ${D.DIALOGS.length}, rozhovory: ${D.ROLEPLAYS.length}, texty: ${D.TEXTS.length}`);
 console.log(`Kapitoly gramatiky: ${D.GRAMMAR_GUIDE.length} (${['A1', 'A2', 'B1', 'B2'].map(l => l + ' ' + D.GRAMMAR_GUIDE.filter(g => g.lv === l).length).join(', ')}), závěrečné testy: ${Object.keys(ex).length}`);
 console.log(`\n${errors} chyb, ${warns} upozornění`);

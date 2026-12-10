@@ -3,8 +3,8 @@
 Webová aplikace na učení němčiny pro Čechy, kteří začínají úplně od začátku – až po úroveň B2. Rozhraní je česky, německé texty jsou spisovné (Hochdeutsch) a u hovorové řeči ukazují i rakouské a švýcarské varianty.
 
 ## Co v ní je
-- **69 lekcí, skoro 1600 slovíček a frází** od základů po **B1 a B2** (práce, úřady, bydlení, média, společnost, ekonomika, idiomy, formální dopisy). U podstatných jmen je vždy **člen der/die/das a množné číslo**, u slov A1–A2 přibližná výslovnost psaná česky a **hovorový tvar**
-- **Plán na 12 týdnů** k úrovni A2 s odkazy na lekce a gramatiku a **kontrolní test** na konci každého týdne (opakovatelný, ukládá nejlepší výsledek, splněno od 80 %)
+- **160 lekcí a přes 3300 slovíček a frází** od A1 po **B2** v rozsahu témat zkoušek Goethe-Zertifikat (domácnost, úřady, banka, lékař, práce, bydlení, média, společnost, ekonomika, právo, idiomy, přísloví, formální styl). U podstatných jmen je vždy **člen der/die/das a množné číslo**, u slov z prvních 12 týdnů přibližná výslovnost psaná česky a **hovorový tvar**
+- **Plán na 48 týdnů** od nuly k B2 (12 týdnů na úroveň A1, A2, B1, B2) s lekcemi, gramatikou a dialogy pro každý týden a **kontrolní test** na konci každého týdne (opakovatelný, ukládá nejlepší výsledek, splněno od 80 %)
 - **16 dialogů** od A1 po B2 (seznámení, kavárna ve Vídni, lékař, pohovor, reklamace, debata o autech ve městě, spolubydlení) s poslechem a otázkami
 - **Čtení**: 7 pověstí z německy mluvících zemí (Brémští muzikanti, Loreley, Krysař z Hameln, Krakonoš, Vilém Tell, Vídeňský bazilišek, Heinzelmännchen), 6 textů ze života a 6 pokročilých textů B1–B2 (pendleři, třídění odpadu, vídeňská kavárna, práce z domova, nářečí, pád Berlínské zdi)
 - **Průvodce gramatikou: 36 kapitol A1–B2** – členy, množné číslo, přítomný čas, sein/haben, slovosled (sloveso na 2. místě, větný rámec), zápor, otázky, všechny čtyři pády zvlášť i v přehledu, předložky se 3./4. pádem a „kde × kam“, odlučitelná slovesa, Perfekt s haben/sein, Präteritum, vedlejší věty, skloňování přídavných jmen, stupňování, zvratná slovesa, rozkaz, Genitiv, n-deklinace, Konjunktiv II, trpný rod, vztažné věty, infinitiv se zu, slovesa s předložkou (da-/wo-), spojky, budoucí čas a Plusquamperfekt, Konjunktiv I (nepřímá řeč), stavový pasiv a jeho náhrady, příčestí jako přívlastek, nominální styl, částice (doch, mal, ja, eben, halt…) a varianty DE/AT/CH. Každá kapitola má tabulky, příklady k poslechu, časté chyby, kvíz a odkaz na související cvičení
@@ -56,6 +56,8 @@ Bez nastavení aplikace funguje normálně a postup ukládá jen v prohlížeči
 | `js/data8.js` | dialogy a pokročilé texty |
 | `js/data9.js`, `data10.js` | průvodce gramatikou A1–A2 a B1–B2 |
 | `js/data11.js` | závěrečné testy A1–B2 |
+| `js/data12.js`, `data13.js` | slovíčka a fráze A2 (týdny 13–24) |
+| `js/data14.js`, `data15.js` | slovíčka a fráze B1 a B2 (týdny 25–48) |
 
 Slovíčko A1–A2 se zapisuje jako řádek `německy | česky | výslovnost | množné číslo | hovorově | poznámka`, např.
 ```

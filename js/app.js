@@ -128,7 +128,10 @@ const ACH = [
   { id: 'listen', icon: '👂', name: 'Dobré ucho', desc: 'Poslech 8/8', test: () => S.flags.listenPerfect },
   { id: 'cheese', icon: '🧀', name: 'Lepší než krysař', desc: 'Zachraň 5 sýrů před krysou', test: () => (S.flags.cheese || 0) >= 5 },
   { id: 'test1', icon: '📝', name: 'První zkouška', desc: 'Splň test prvního týdne', test: () => Object.values(S.tests).some(v => v >= 80) },
-  { id: 'testAll', icon: '🎓', name: 'Připravená na Německo', desc: 'Splň všech 12 testů', test: () => PLAN.every((w, i) => (S.tests[i] || 0) >= 80) },
+  { id: 'planA1', icon: '🥉', name: 'Úroveň A1', desc: 'Splň testy týdnů 1–12', test: () => PLAN.slice(0, 12).every((w, i) => weekPassed(i)) },
+  { id: 'planA2', icon: '🥈', name: 'Úroveň A2', desc: 'Splň testy týdnů 13–24', test: () => PLAN.slice(12, 24).every((w, i) => weekPassed(i + 12)) },
+  { id: 'planB1', icon: '🥇', name: 'Úroveň B1', desc: 'Splň testy týdnů 25–36', test: () => PLAN.slice(24, 36).every((w, i) => weekPassed(i + 24)) },
+  { id: 'testAll', icon: '🎓', name: 'Připravená na Německo', desc: 'Splň všech 48 testů', test: () => PLAN.every((w, i) => weekPassed(i)) },
   { id: 'dialog5', icon: '🎭', name: 'Konverzační typ', desc: 'Dokonči 5 dialogů', test: () => Object.keys(S.dialogs).length >= 5 },
   { id: 'tf', icon: '⚖️', name: 'Detektor lží', desc: 'Pravda, nebo lež: 20+ bodů', test: () => (S.best.tf || 0) >= 20 },
   { id: 'read1', icon: '📖', name: 'Čtenářka', desc: 'Přečti první text', test: () => Object.keys(S.reads).length >= 1 },
@@ -394,7 +397,7 @@ function renderHome() {
     </div>
     <div class="card actions">
       <a class="btn primary" href="#topic/${next.id}">▶️ Pokračovat: ${next.icon} ${esc(next.name)}</a>
-      <a class="btn" href="#plan">🗓️ Plán na 12 týdnů – teď týden ${wk + 1}: ${esc(PLAN[wk][0])}</a>
+      <a class="btn" href="#plan">🗓️ Plán A1–B2 – teď týden ${wk + 1}: ${esc(PLAN[wk][0])}</a>
       <a class="btn aur" href="#flash">🃏 Opakování kartiček ${due ? `(${due} čeká)` : ''}</a>
       <a class="btn" href="#blitz">⚡ Bleskovka – 60 sekund</a>
       ${window.cloud && window.cloud.configured && !window.cloud.user ? '<a class="btn aur" href="#profile">☁️ Přihlas se – postup se zálohuje</a>' : ''}
@@ -430,19 +433,20 @@ function renderTopics() {
   app.innerHTML = `
     <div class="page-head"><div class="emoji">📚</div><div><h1>Lekce</h1><p class="muted">Klikni na téma, poslechni si slovíčka a pak je procvič.</p></div></div>
     ${TOPIC_LEVELS.map(([lv, title, desc]) => {
-      const ts = TOPICS.filter(t => (t.level || 'A') === lv);
+      const ts = TOPICS.filter(t => (t.level || 'A1') === lv);
       const words = ts.filter(t => !PHRASE_TOPICS.has(t.id)), phr = ts.filter(t => PHRASE_TOPICS.has(t.id));
-      const ex = lv === 'A' ? ['A1', 'A2'] : [lv];
-      return `<h2 class="level-title"><span class="lvl">${lv === 'A' ? 'A1–A2' : lv}</span> ${title}</h2><p class="muted">${desc}</p>
+      const ex = [lv];
+      return `<h2 class="level-title"><span class="lvl">${lv}</span> ${title}</h2><p class="muted">${desc}</p>
         <div class="row">${ex.map(l => `<a class="btn small" href="#zkouska/${l}">🎓 Závěrečný test ${l}</a>`).join('')}</div>
         <h3 class="section-title">Slovíčka</h3><div class="grid">${words.map(card).join('')}</div>
         ${phr.length ? `<h3 class="section-title">Fráze do situací</h3><div class="grid">${phr.map(card).join('')}</div>` : ''}`;
     }).join('')}`;
 }
 const TOPIC_LEVELS = [
-  ['A', 'Základy', 'Každodenní slovíčka a fráze pro začátek.'],
-  ['B1', 'Mírně pokročilí', 'Práce, úřady, bydlení, názory: abys zvládla běžný život v Německu, Rakousku i Švýcarsku.'],
-  ['B2', 'Pokročilí', 'Abstraktní témata, debata, idiomy a plynulá konverzace.']
+  ['A1', 'Základy', 'Každodenní slovíčka a fráze pro začátek (týdny 1–12).'],
+  ['A2', 'Běžný život', 'Domácnost, obchody, pošta, banka, škola, cestování, lékař a práce (týdny 13–24).'],
+  ['B1', 'Mírně pokročilí', 'Práce, úřady, bydlení, finance, média, názory (týdny 25–36).'],
+  ['B2', 'Pokročilí', 'Společnost, ekonomika, věda, idiomy a odborný styl (týdny 37–48).']
 ];
 
 function wordRow(w, showTopic) {
@@ -1176,20 +1180,62 @@ function renderTest(nStr) {
   });
 }
 
-/* ---------- Plán na 12 týdnů ---------- */
+/* ---------- Plán na 48 týdnů (A1–B2, 12 týdnů na úroveň) ---------- */
+const PLAN_LEVELS = [
+  ['A1', 'Úplné základy', 'Pozdravit, představit se, nakoupit, zeptat se na cestu. Na konci zvládneš zkoušku Start Deutsch 1.'],
+  ['A2', 'Běžný život', 'Domácnost, obchody, úřady, cestování, lékař a práce. Na konci se domluvíš v běžných situacích.'],
+  ['B1', 'Samostatnost', 'Práce, bydlení, finance, média, názory. Úroveň, kterou chtějí zaměstnavatelé i úřady.'],
+  ['B2', 'Plynulost', 'Společnost, ekonomika, věda, idiomy a odborný styl. Debatuješ, píšeš formální texty a rozumíš zprávám.']
+];
 const PLAN = [
-  ['Hallo, Deutsch!', ['hallo', 'zahlen', 'lernen'], 'Začni stránkou <a href="#pron">Výslovnost</a> a kapitolou gramatiky <a href="#grammar/clen">der, die, das</a>. Nauč se pozdravit, poděkovat a počítat do dvaceti.'],
+  ['Hallo, Deutsch!', ['hallo', 'zahlen', 'lernen'], 'Začni stránkou <a href="#pron">Výslovnost</a> a kapitolou <a href="#grammar/clen">der, die, das</a>. Nauč se pozdravit, poděkovat a počítat do dvaceti.'],
   ['Já a moje rodina', ['pronomen', 'familie', 'verben'], 'Gramatika: <a href="#grammar/prezens">přítomný čas</a> a <a href="#grammar/sein-haben">sein a haben</a>. Řekni o sobě 3 věty.'],
   ['Jídlo a nákupy', ['essen', 'essen2', 'cafe'], 'Objednej si v duchu kávu: „Ich hätte gern einen Kaffee, bitte.“ Gramatika: <a href="#grammar/akkusativ">4. pád</a>.'],
   ['Doma', ['wohnen', 'moebel', 'farben', 'dinge'], 'Pojmenuj německy 10 věcí kolem sebe i se členem. Gramatika: <a href="#grammar/plural">množné číslo</a>.'],
   ['Čas a můj den', ['zeit', 'uhr', 'monate', 'alltag'], 'Řekni německy, kolik je hodin, kdykoli se podíváš na hodinky. Pozor: halb vier = 3:30!'],
-  ['Malá slova a otázky', ['kleinwoerter', 'fragen', 'smalltalk'], 'Gramatika: <a href="#grammar/slovosled">slovosled V2</a> a <a href="#grammar/zapor">zápor nicht × kein</a>. Zkus <a href="#build">Skládání vět</a>.'],
-  ['Činnosti a popis', ['verben2', 'adj', 'adj2', 'menschen'], 'Gramatika: <a href="#grammar/modalni">modální slovesa</a> a <a href="#grammar/odlucitelna">odlučitelná slovesa</a>. Popiš německy kamarádku.'],
-  ['Na cestě', ['reise', 'weg', 'laender', 'stadt', 'auto'], 'Gramatika: <a href="#grammar/dativ">3. pád</a> a <a href="#grammar/predlozky-dvoji">předložky se 3. i 4. pádem</a>.'],
-  ['Příroda a počasí', ['natur', 'natur2', 'wetter', 'tiere', 'kleidung'], 'Každé ráno řekni německy, jaké je počasí. Gramatika: <a href="#grammar/perfekt">perfektum</a>.'],
-  ['Práce a peníze', ['arbeit', 'berufe', 'zahlen2', 'buero', 'verben3'], 'Gramatika: <a href="#grammar/vedlejsi">vedlejší věty</a> – weil, dass, wenn. Řekni, co jsi včera dělala.'],
+  ['Malá slova a otázky', ['kleinwoerter', 'fragen', 'smalltalk'], 'Gramatika: <a href="#grammar/slovosled">slovosled V2</a>, <a href="#grammar/zapor">zápor nicht × kein</a> a <a href="#grammar/otazky">otázky</a>. Zkus <a href="#build">Skládání vět</a>.'],
+  ['Činnosti a popis', ['verben2', 'adj', 'adj2', 'menschen'], 'Gramatika: <a href="#grammar/modalni">způsobová slovesa</a>. Popiš německy kamarádku.'],
+  ['Na cestě', ['reise', 'weg', 'laender', 'stadt', 'auto'], 'Zeptej se na cestu a vyzkoušej <a href="#rozhovory">rozhovory na výběr</a>.'],
+  ['Příroda a počasí', ['natur', 'natur2', 'wetter', 'tiere', 'kleidung'], 'Každé ráno řekni německy, jaké je počasí a co si oblékneš.'],
+  ['Práce a peníze', ['arbeit', 'berufe', 'zahlen2', 'buero', 'verben3'], 'Procvič si <a href="#tall">čísla, ceny a hodiny</a>. Řekni, kde a jak dlouho pracuješ.'],
   ['Zdraví a telefon', ['koerper', 'gesundheit', 'arzt', 'technik', 'telefon'], 'Nacvič si telefonát: domluv si termín u lékaře na zítra v pět.'],
-  ['Mluvím jako místní', ['freizeit', 'kueche', 'einkaufen', 'feiern', 'meinung', 'gefuehle', 'sozial'], 'Projdi <a href="#slang">Hovorově</a> a pusť si seriál v ZDF Mediathek nebo ORF ON s německými titulky.']
+  ['Mluvím jako místní', ['freizeit', 'kueche', 'einkaufen', 'feiern', 'meinung', 'gefuehle', 'sozial'], 'Projdi <a href="#slang">Hovorově</a> a na konci úrovně zkus <a href="#zkouska/A1">závěrečný test A1</a>.'],
+  ['Domácnost', ['a2_haushalt', 'a2_putzen', 'a2_verben4'], 'Gramatika: <a href="#grammar/pady">čtyři pády</a> – přehled. Popiš, co doma děláš každý den.'],
+  ['Vaření a restaurace', ['a2_lebensmittel', 'a2_kochen', 'a2_restaurant'], 'Gramatika: <a href="#grammar/dativ">3. pád</a>. Napiš německy recept na své oblíbené jídlo.'],
+  ['Obchody, pošta, banka', ['a2_geschaefte', 'a2_post', 'a2_bank', 'a2_schalter'], 'Gramatika: <a href="#grammar/predlozky">předložky se 3. a 4. pádem</a> – mit, bei, für, ohne…'],
+  ['Škola a kurzy', ['a2_schule', 'a2_ausbildung', 'a2_unterricht'], 'Gramatika: <a href="#grammar/predlozky-dvoji">předložky se 3. i 4. pádem</a> – kde × kam.'],
+  ['Sport a koníčky', ['a2_sport', 'a2_hobbys', 'a2_verabredung'], 'Gramatika: <a href="#grammar/odlucitelna">odlučitelná slovesa</a> a <a href="#grammar/perfekt">Perfekt</a>. Vyprávěj, co jsi dělala o víkendu.'],
+  ['Cestování', ['a2_urlaub', 'a2_bahn', 'a2_hotel'], 'Gramatika: <a href="#grammar/prateritum">Präteritum</a> – war, hatte, konnte. Popiš svou poslední dovolenou.'],
+  ['Město a příroda', ['a2_gebaeude', 'a2_landschaft', 'a2_pflanzen'], 'Gramatika: <a href="#grammar/stupnovani">stupňování</a>. Porovnej své město s Vídní.'],
+  ['U lékaře a v lékárně', ['a2_symptome', 'a2_apotheke', 'a2_beimarzt'], 'Gramatika: <a href="#grammar/rozkaz">rozkazovací způsob</a>. Popiš lékaři, co tě bolí.'],
+  ['Vztahy a svátky', ['a2_beziehungen', 'a2_feste', 'a2_wuensche'], 'Gramatika: <a href="#grammar/zvratna">zvratná slovesa</a> – sich freuen, sich treffen…'],
+  ['Práce a počítač', ['a2_job', 'a2_computer', 'a2_email'], 'Gramatika: <a href="#grammar/vedlejsi">vedlejší věty</a> – weil, dass, wenn. Napiš krátký e-mail kolegyni.'],
+  ['Popisujeme svět', ['a2_adjektive', 'a2_adverbien', 'a2_mengen'], 'Gramatika: <a href="#grammar/pridavna">skloňování přídavných jmen</a> – der neue Mantel, ein neuer Mantel.'],
+  ['Problémy a řešení', ['a2_probleme', 'a2_wohnungssuche', 'a2_reklamieren'], 'Gramatika: <a href="#grammar/rozkaz">zdvořilé žádosti</a>. Na konci úrovně zkus <a href="#zkouska/A2">závěrečný test A2</a>.'],
+  ['Práce a kariéra', ['b1_arbeit', 'b1_beruf2', 'b1_bewerben'], 'Gramatika: <a href="#grammar/genitiv">2. pád</a>. Napiš svůj německý životopis.'],
+  ['Bydlení a sousedé', ['b1_wohnen', 'b1_handwerk', 'b1_nachbarn'], 'Gramatika: <a href="#grammar/n-deklinace">n-deklinace</a> – der Kollege → den Kollegen.'],
+  ['Úřady a finance', ['b1_amt', 'b1_finanzen', 'b1_vertrag'], 'Gramatika: <a href="#grammar/budouci">budoucí čas a Plusquamperfekt</a>. Přečti si vzorový nájemní nebo pracovní dopis.'],
+  ['Zdraví', ['b1_gesund', 'b1_symptome', 'b1_fitness'], 'Gramatika: <a href="#grammar/konjunktiv2">Konjunktiv II</a> – würde, hätte, wäre. Poraď kamarádce, jak žít zdravěji.'],
+  ['Média a komunikace', ['b1_medien', 'b1_digital', 'b1_telefonieren'], 'Gramatika: <a href="#grammar/pasivum">trpný rod</a>. Poslechni si zprávy v jednoduché němčině (nachrichtenleicht.de).'],
+  ['Příroda a klima', ['b1_umwelt', 'b1_natur', 'b1_wetter'], 'Gramatika: <a href="#grammar/vztazne">vztažné věty</a> – der Mann, den ich kenne…'],
+  ['Slovesa', ['b1_verben', 'b1_verben2', 'b1_reflexiv'], 'Gramatika: <a href="#grammar/slovesa-predlozky">slovesa s předložkou</a> – woran, darauf…'],
+  ['Názory a pocity', ['b1_redemittel', 'b1_gefuehle', 'b1_charakter'], 'Gramatika: <a href="#grammar/infinitiv-zu">infinitiv se zu</a> – um … zu, ohne … zu.'],
+  ['Volný čas a kultura', ['b1_alltag', 'b1_kultur', 'b1_reiseprobleme'], 'Gramatika: <a href="#grammar/spojky">spojky</a> – deshalb, trotzdem, obwohl.'],
+  ['Vzdělání', ['b1_bildung', 'b1_studium', 'b1_pruefung'], 'Gramatika: <a href="#grammar/pasivum">trpný rod v textech</a>. Popiš český školský systém německy.'],
+  ['Nákupy a doprava', ['b1_konsum', 'b1_verkehr', 'b1_unfall'], 'Napiš reklamaci a vyzkoušej <a href="#dialog/reklamation">dialog Reklamace</a>.'],
+  ['Vztahy a popis', ['b1_beziehung', 'b1_adjektive', 'b1_adverbien'], 'Zopakuj si <a href="#chyby">sešit chyb</a> a zkus <a href="#zkouska/B1">závěrečný test B1</a>.'],
+  ['Společnost', ['b2_gesellschaft', 'b2_migration', 'b2_werte'], 'Gramatika: <a href="#grammar/konjunktiv1">Konjunktiv I</a> – er sagt, er habe…'],
+  ['Ekonomika', ['b2_wirtschaft', 'b2_finanzen', 'b2_arbeitsmarkt'], 'Gramatika: <a href="#grammar/pasivum2">stavový trpný rod</a>. Přečti si ekonomickou zprávu na tagesschau.de.'],
+  ['Politika a právo', ['b2_politik', 'b2_recht', 'b2_medienkritik'], 'Gramatika: <a href="#grammar/participium">příčestí jako přívlastek</a> – der seit Jahren geplante Umbau.'],
+  ['Věda a technika', ['b2_wissen', 'b2_digital', 'b2_medizin'], 'Gramatika: <a href="#grammar/nominalstil">nominální styl</a> – wegen des Regens místo weil es regnet.'],
+  ['Psychika a komunikace', ['b2_psyche', 'b2_kommunikation', 'b2_konflikt'], 'Gramatika: <a href="#grammar/castice">částice</a> – doch, mal, ja, eben.'],
+  ['Stavba textu', ['b2_konnektoren', 'b2_verben', 'b2_adjektive'], 'Napiš argumentační text se spojkami einerseits – andererseits.'],
+  ['Idiomy', ['b2_redewendungen', 'b2_redewendungen2', 'b2_sprichwoerter'], 'Každý den použij jeden idiom ve větě.'],
+  ['Odborný styl', ['b2_funktionsverben', 'b2_nomen', 'b2_praepverben'], 'Přepiš krátký text z nominálního stylu do běžného a zpátky.'],
+  ['Kariéra a formální styl', ['b2_formell', 'b2_karriere', 'b2_praesentation'], 'Napiš formální stížnost nebo motivační dopis.'],
+  ['Životní prostředí a město', ['b2_energie', 'b2_stadt', 'b2_landwirtschaft'], 'Připrav dvouminutovou prezentaci o energetice v Česku.'],
+  ['Kultura a dějiny', ['b2_kultur', 'b2_geschichte', 'b2_religion'], 'Přečti si <a href="#text/mauer">Pád Berlínské zdi</a> a <a href="#text/dialekte">text o nářečích</a>.'],
+  ['Diskuse a argumentace', ['b2_gesundheitswesen', 'b2_umgangssprache', 'b2_argumentation'], 'Gramatika: <a href="#grammar/styl">styl a varianty DE/AT/CH</a>. Na závěr <a href="#zkouska/B2">závěrečný test B2</a> – hodně štěstí!']
 ];
 const weekProgress = w => Math.round(w[1].reduce((s, id) => s + topicProgress(topicById[id]), 0) / w[1].length);
 const weekPassed = i => (S.tests[i] || 0) >= 80;
@@ -1197,14 +1243,15 @@ const currentWeek = () => { const i = PLAN.findIndex((w, k) => !weekPassed(k)); 
 function renderPlan() {
   const cur = currentWeek();
   app.innerHTML = `
-    <div class="page-head"><div class="emoji">🗓️</div><div><h1>Plán na 12 týdnů</h1><p class="muted">Od nuly k tomu, že se v Německu, Rakousku i Švýcarsku domluvíš (úroveň A2). Stačí 20–30 minut denně.</p></div></div>
+    <div class="page-head"><div class="emoji">🗓️</div><div><h1>Plán na 48 týdnů</h1><p class="muted">Od nuly až k úrovni B2: 12 týdnů na každou úroveň, zhruba 50–100 nových slov a frází týdně. Stačí 20–40 minut denně.</p></div></div>
     <div class="card info"><p>💡 <b>Jak na to:</b> každý týden projdi jeho lekce, poslechni si slovíčka a procvičuj kartičky,
     a nakonec splň <b>test týdne</b> (aspoň 80 %) – pak se odemkne další týden. Opakování kartiček dělej <b>každý den</b> – to je tajemství, proč si slova zapamatuješ.
     A mluv nahlas, i když tě nikdo neslyší!</p></div>
     <div class="plan">${PLAN.map((w, i) => {
-      const p = weekProgress(w), done = weekPassed(i);
+      const p = weekProgress(w), done = weekPassed(i), L = PLAN_LEVELS[Math.floor(i / 12)];
+      const head = i % 12 ? '' : `<h2 class="level-title"><span class="lvl">${L[0]}</span> ${L[1]} <small class="muted">týdny ${i + 1}–${i + 12}</small></h2><p class="muted">${L[2]}</p>`;
       const dlg = DIALOGS.filter(d => d.week === i + 1);
-      return `<div class="card plan-week ${i === cur ? 'current' : ''} ${done ? 'done' : ''}">
+      return head + `<div class="card plan-week ${i === cur ? 'current' : ''} ${done ? 'done' : ''}">
         <div class="plan-num">${done ? '✓' : i + 1}</div>
         <div class="plan-body"><h3>Týden ${i + 1}: ${w[0]} ${i === cur ? '<span class="now">teď</span>' : ''}</h3>
           <div class="row">${w[1].map(id => { const t = topicById[id]; return `<a class="btn small" href="#topic/${id}">${t.icon} ${esc(t.name)} <small>${topicProgress(t)} %</small></a>`; }).join('')}</div>
@@ -1989,7 +2036,7 @@ const EXAM_LEVELS = ['A1', 'A2', 'B1', 'B2'];
 function examLv(x) { return x.lv || 'A2'; }
 function examWordPool(lv) {
   if (lv === 'A1') { const ids = new Set(PLAN.slice(0, 6).flatMap(w => w[1])); return ALL.filter(w => ids.has(w.topic) && !isSentence(w)); }
-  if (lv === 'A2') return ALL.filter(w => !topicById[w.topic]?.level && w.topic !== 'moje' && !isSentence(w));
+  if (lv === 'A2') return ALL.filter(w => ['A2', undefined].includes(topicById[w.topic]?.level) && w.topic !== 'moje' && !isSentence(w));
   return ALL.filter(w => topicById[w.topic]?.level === lv && !PHRASE_TOPICS.has(w.topic));
 }
 function genGap(g) {
